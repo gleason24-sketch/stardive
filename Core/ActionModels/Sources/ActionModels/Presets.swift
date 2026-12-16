@@ -97,4 +97,21 @@ extension ChatCompletionsActionModel {
             coordinates: .normalized1000
         ))
     }
+
+    /// GhostLab HQ gateway (OpenAI-compatible `/v1/chat/completions` endpoint, $0 extra API spend).
+    /// Uses the structured accessibility element list (`sendsScreenshot: false`) for fast replies.
+    public static func ghostLab(
+        apiKey: String,
+        endpoint: URL = URL(string: "http://127.0.0.1:8787/v1/chat/completions")!
+    ) -> ChatCompletionsActionModel {
+        ChatCompletionsActionModel(Configuration(
+            endpoint: endpoint,
+            apiKey: apiKey,
+            model: "gemini-4-hydrogen-low",
+            name: "ghostlab-hydrogen",
+            extraBody: [:],
+            timeout: 25,
+            sendsScreenshot: false
+        ))
+    }
 }

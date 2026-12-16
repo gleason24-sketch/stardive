@@ -153,9 +153,20 @@ final class SessionController: ObservableObject {
         if let openRouter = SecretStore.get(.openrouter) {
             primary = RetryingActionModel(logged(.deepSeekFlash(apiKey: openRouter)))
             secondary = logged(.terraFast(apiKey: openRouter))
-        } else {
-            primary = SecretStore.get(.cerebras).map { RetryingActionModel(logged(.inkling(apiKey: $0))) }
+        } else if let cerebras = SecretStore.get(.cerebras) {
+            primary = RetryingActionModel(logged(.inkling(apiKey: cerebras)))
             secondary = SecretStore.get(.gmi).map { logged(.terra(apiKey: $0)) }
+        } else if let gmi = SecretStore.get(.gmi) {
+            primary = logged(.terra(apiKey: gmi))
+            secondary = nil
+        } else if let ghostLab = SecretStore.get(.ghostlab) {
+            let endpoint = SecretStore.get(.ghostlab_url).flatMap(URL.init(string:))
+                ?? URL(string: "http://127.0.0.1:8787/v1/chat/completions")!
+            primary = RetryingActionModel(logged(.ghostLab(apiKey: ghostLab, endpoint: endpoint)))
+            secondary = nil
+        } else {
+            primary = nil
+            secondary = nil
         }
         switch (primary, secondary) {
         case let (primary?, secondary?): return FallbackActionModel(primary: primary, secondary: secondary)
